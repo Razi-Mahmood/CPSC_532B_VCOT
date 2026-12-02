@@ -20,7 +20,8 @@ def main():
     examples=load_examples(a.dataset,a.n)
     for ex in examples:
         q=ex['qid'];known=rows[(q,'replay','orig')]
-        if known['choices']!=ex['choices'] or known['gold']!=chr(65+ex['gold_idx']):raise ValueError('Dataset mismatch '+q)
+        known_choices=known.get('choices') or next((r['choices'] for (qq,_,_),r in rows.items() if qq==q and 'choices' in r),None)
+        if (known_choices is not None and known_choices!=ex['choices']) or known['gold']!=chr(65+ex['gold_idx']):raise ValueError('Dataset mismatch '+q)
         if 'input_rationale' not in known:raise ValueError('Missing original rationale '+q)
     out=ROOT/'Blurred Image Results';out.mkdir(exist_ok=True)
     images=ROOT/'Blurred Image Examples';images.mkdir(exist_ok=True)
